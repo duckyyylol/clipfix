@@ -26,5 +26,12 @@ export const GET = async ({ params, fetch }) => {
 
   if (!file.ok || !file.body) return error(400, "Invalid download URL");
 
-  return new Response(file.body, { headers: { "Content-Type": file.headers.get("Content-Type") ?? "video/mp4", "Cache-Control": "no-store" } });
+  let headers: Record<string, string> = { "Content-Type": file.headers.get("Content-Type") ?? "video/mp4", "Cache-Control": "no-store" };
+
+  for (const h of ["content-length", "content-range", "accept-ranges"]) {
+    const value = file.headers.get(h);
+    if (value) headers[h] = value;
+  }
+
+  return new Response(file.body, { headers });
 }
