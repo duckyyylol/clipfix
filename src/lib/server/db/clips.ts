@@ -1,0 +1,16 @@
+import { eq } from "drizzle-orm";
+import { db } from ".";
+import { clips } from "./schema";
+
+export const ensureClip = (id: string, data?: typeof clips.$inferInsert): typeof clips.$inferInsert | null => {
+  const clip = db.select().from(clips).where(eq(clips.id, id)).get() || null;
+  if (!clip && !data) return null;
+  if (!clip && data) return db.insert(clips).values({ ...data, id }).returning().get();
+  return clip || null;
+};
+
+export const updateClip = (id: string, data: Partial<typeof clips.$inferInsert>): typeof clips.$inferInsert | null => {
+  const clip = ensureClip(id);
+  if (!clip) return null;
+  return db.update(clips).set(data).where(eq(clips.id, id)).returning().get() || null;
+}
