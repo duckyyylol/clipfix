@@ -1,20 +1,30 @@
-import { ensureClip } from "#lib/server/db/clips.ts";
+import { ensureClip, getClipUrl } from "#lib/server/db/clips.ts";
 import { error } from "@sveltejs/kit";
-import fse from "fs-extra";
-import { join } from "path";
 
-const { existsSync, readFileSync } = fse;
-
-export const GET = async ({ params, locals }) => {
-  const filePath = join(locals.outputPath, `${params.clipId}.mp4`);
-
-  if (!existsSync(filePath)) return error(404);
+export const GET = async ({ params, fetch }) => {
 
   const dbClip = ensureClip(params.clipId);
-  if (!dbClip) return error(404);
+  if (!dbClip) return error(400, "Clip is not stored in database");
+  console.log("db clip exists")
 
-  const file = readFileSync(filePath);
-  console.log(filePath)
+  let downloadUrl: string | null = getClipUrl(params.clipId);
 
-  return new Response(Buffer.from(file), {headers: {"Content-Type": "video/mp4"}});
+  if (!downloadUrl) {
+    const downloadRes = await fetch(`/api/clip/${dbClip.id}`);
+    if (!downloadRes.ok) return error(400, "Invalid download URL provided from API");
+    console.log("file OK")
+    const download = await downloadRes.json();
+
+    if (!download?.url) return error(400, "API did not provide a download URL");
+    downloadUrl = download.url;
+    console.log("D", downloadUrl)
+  }
+
+  if (!downloadUrl) return error(400, "Could not deduce a download URL");
+
+  const file = await fetch(downloadUrl);
+
+  if (!file.ok || !file.body) return error(400, "Invalid download URL");
+
+  return new Response(file.body, { headers: { "Content-Type": file.headers.get("Content-Type") ?? "video/mp4", "Cache-Control": "no-store" } });
 }

@@ -12,3 +12,8 @@ export const clips = sqliteTable("clips", {
   url: text().notNull(),
   title: text().notNull().default("Twitch Clip")
 });
+
+export const clip_urls = sqliteTable("clip_urls", {
+  id: text().notNull().primaryKey(),
+  url: text().notNull()
+})

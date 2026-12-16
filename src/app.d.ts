@@ -5,7 +5,7 @@ declare global {
 		// interface Error {}
     interface Locals {
       access_token: string | null;
-      outputPath: string;
+      // outputPath: string;
 		}
 		// interface PageData {}
 		// interface PageState {}

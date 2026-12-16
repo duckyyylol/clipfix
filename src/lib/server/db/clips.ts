@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { db } from ".";
-import { clips } from "./schema";
+import { clip_urls, clips } from "./schema";
 
 export const ensureClip = (id: string, data?: typeof clips.$inferInsert): typeof clips.$inferInsert | null => {
   const clip = db.select().from(clips).where(eq(clips.id, id)).get() || null;
@@ -13,4 +13,15 @@ export const updateClip = (id: string, data: Partial<typeof clips.$inferInsert>)
   const clip = ensureClip(id);
   if (!clip) return null;
   return db.update(clips).set(data).where(eq(clips.id, id)).returning().get() || null;
+}
+
+export const saveClipUrl = (id: string, url: string): typeof clip_urls.$inferInsert => {
+  const existing = db.select().from(clip_urls).where(eq(clip_urls.id, id)).get() || null;
+  if (existing) return db.update(clip_urls).set({ url }).where(eq(clip_urls.id, id)).returning().get();
+  return db.insert(clip_urls).values({ id, url }).returning().get();
+}
+
+export const getClipUrl = (id: string): string | null => {
+  const existing = db.select().from(clip_urls).where(eq(clip_urls.id, id)).get() || null;
+  return existing ? existing.url : null;
 }
