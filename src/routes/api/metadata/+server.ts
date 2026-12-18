@@ -1,13 +1,35 @@
-import DiscordMetaProvider from '#lib/util/DiscordMetaProvider.ts'
+import { Components, EmbedContainerBuilder } from 'discord-component-builder';
 
 export const GET = async ({ url }) => {
-  const meta = new DiscordMetaProvider(url).setAccentColor(0x6f35ad);
+  const meta = new EmbedContainerBuilder().setAccentColor(0x6f35ad);
 
   meta.addTextDisplay(`## [Clipfix](${url.toString()})\nTired of horrible Twitch clip embeds on Discord?\n\nClipfix replaces the existing embeds using Components V2.`)
 
-  meta.addSeparator().addLinkButtonAccessorySection(`Clipfix by [**ducky**](https://ducky.wiki)`, "Source Code", new URL("https://github.com/duckyyylol/clipfix"))
+  meta.addSeparator().addOverflowMenuAccessorySection(`Clipfix by [**ducky**](https://ducky.wiki)`, [
+    Components.overflowMenuGroup(
+      [
+        Components.linkMenuActionItem(
+          `Source Code`,
+          `https://github.com/duckyyylol/clipfix`,
+          undefined,
+          { name: "📁" },
+        ),
+        Components.linkMenuActionItem(
+          `Landing Page`,
+          `https://clipfix.ducky.wiki`,
+          undefined,
+          { name: "🌐" },
+        ),
+        Components.linkMenuActionItem(
+          `Made by Ducky`,
+          `https://ducky.wiki`,
+          undefined,
+          { name: "🦆" },
+        ),
+      ],
+      `About Clipfix`,
+    )
+  ])
 
-  console.log(meta.build().component.components)
-
-  return Response.json(meta.build());
+  return Response.json(meta.buildLinkPreviewEmbed());
 }

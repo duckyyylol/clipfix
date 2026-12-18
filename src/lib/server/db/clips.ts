@@ -22,6 +22,11 @@ export const saveClipUrl = (id: string, url: string): typeof clip_urls.$inferIns
 }
 
 export const getClipUrl = (id: string): string | null => {
-  const existing = db.select().from(clip_urls).where(eq(clip_urls.id, id)).get() || null;
+  let existing = db.select().from(clip_urls).where(eq(clip_urls.id, id)).get() || null;
+  if (existing && (existing?.checks || 0) >= 3) {
+    existing = db.delete(clip_urls).where(eq(clip_urls.id, existing.id)).returning().get() || null;
+    return null;
+  }
+  if (existing) existing = db.update(clip_urls).set({ checks: existing.checks + 1 }).where(eq(clip_urls.id, existing.id)).returning().get() || null;
   return existing ? existing.url : null;
 }
