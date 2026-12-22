@@ -1,6 +1,7 @@
+import type { RequestHandler } from '@sveltejs/kit';
 import { Components, EmbedContainerBuilder } from 'discord-component-builder';
 
-export const GET = async ({ url }) => {
+export const GET: RequestHandler = async ({ url }) => {
   const meta = new EmbedContainerBuilder().setAccentColor(0x6f35ad);
 
   meta.addTextDisplay(`## [Clipfix](${url.toString()})\nTired of horrible Twitch clip embeds on Discord?\n\nClipfix replaces the existing embeds using Components V2.`)

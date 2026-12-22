@@ -9,6 +9,7 @@ import {
   Components,
   ThumbnailSizes,
 } from "discord-component-builder";
+import type { RequestHandler } from "@sveltejs/kit";
 
 const IRL_CATEGORIES = [
   "Just Chatting",
@@ -204,7 +205,7 @@ function errorContainer(
   return meta;
 }
 
-export const GET = async ({ params, locals, url, fetch }) => {
+export const GET: RequestHandler = async ({ params, locals, url, fetch }) => {
   const getClip = async (id: string): Promise<Clip | null> => {
     const res = await fetch(`https://api.twitch.tv/helix/clips?id=${id}`, {
       headers: {
@@ -250,7 +251,7 @@ export const GET = async ({ params, locals, url, fetch }) => {
     return game.data?.[0] || null;
   };
 
-  const clipId = params.clipId;
+  const clipId: string = params.clipId as string;
 
   const meta = new EmbedContainerBuilder().setAccentColor(0x6f35ad);
 
