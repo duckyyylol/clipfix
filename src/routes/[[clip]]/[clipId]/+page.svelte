@@ -2,7 +2,7 @@
     import type { Clip } from "#lib/util/twitch.ts";
     import { page } from "$app/state";
 
-    let href = $derived(`https://${page.url.hostname}/${page.params.clipId}/metadata`)
+    let href = $derived(`https://${page.url.hostname}/clip/${page.params.clipId}/metadata`)
 
     const {data}: {data: {clip: Clip | null;}} = $props();
 
