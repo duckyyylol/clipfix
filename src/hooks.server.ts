@@ -1,8 +1,9 @@
 import { AppTokenAuthProvider } from '@twurple/auth';
 import { CLIENT_ID, CLIENT_SECRET } from "$app/env/private";
+import type { Handle } from '@sveltejs/kit/hooks';
 
 
-export const handle = async ({ event, resolve }) => {
+export const handle: Handle = async ({ event, resolve }) => {
 
   if (!event.locals.access_token) {
     const authProvider = new AppTokenAuthProvider(CLIENT_ID, CLIENT_SECRET);

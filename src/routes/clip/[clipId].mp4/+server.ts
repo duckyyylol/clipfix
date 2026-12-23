@@ -1,13 +1,13 @@
 import { ensureClip, getClipUrl } from "#lib/server/db/clips.ts";
-import { error } from "@sveltejs/kit";
+import { error, type RequestHandler } from "@sveltejs/kit";
 
-export const GET = async ({ params, fetch }) => {
+export const GET: RequestHandler = async ({ params, fetch }) => {
 
-  const dbClip = ensureClip(params.clipId);
+  const dbClip = ensureClip(params.clipId as string);
   if (!dbClip) return error(400, "Clip is not stored in database");
   console.log("db clip exists")
 
-  let downloadUrl: string | null = getClipUrl(params.clipId);
+  let downloadUrl: string | null = getClipUrl(params.clipId as string);
 
   if (!downloadUrl) {
     const downloadRes = await fetch(`/api/clip/${dbClip.id}`);

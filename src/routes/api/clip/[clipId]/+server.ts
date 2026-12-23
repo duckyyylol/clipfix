@@ -1,5 +1,5 @@
 import { getClipUrl, saveClipUrl } from "#lib/server/db/clips.js";
-import { error } from "@sveltejs/kit";
+import { error, type RequestHandler } from "@sveltejs/kit";
 
 interface VideoQualitiesResponse {
   errors?: { message: string; path: string[] }[];
@@ -15,7 +15,7 @@ interface VideoQualitiesResponse {
   };
 }
 
-export const GET = async ({ params, fetch, url }) => {
+export const GET: RequestHandler = async ({ params, fetch, url }) => {
   const query = `query($slug: ID!) {
       clip(slug: $slug) {
         id
@@ -59,7 +59,7 @@ export const GET = async ({ params, fetch, url }) => {
     }`;
 
   try {
-    let dbClipUrl = getClipUrl(params.clipId);
+    let dbClipUrl = getClipUrl(params.clipId as string);
     if (!dbClipUrl || url.searchParams.has("new")) {
       const res = await fetch(`https://gql.twitch.tv/gql`, {
         method: "POST",
@@ -114,7 +114,7 @@ export const GET = async ({ params, fetch, url }) => {
 
       dbClipUrl = `${urls.find(u => u[0] === 720)?.[1] || (urls.sort((a, b) => b[0] - a[0])?.[1] || urls.sort((a, b) => b[0] - a[0])[0])[1]
         }?sig=${clip.playbackAccessToken.signature}&token=${encodeURIComponent(clip.playbackAccessToken.value)}`;
-      saveClipUrl(params.clipId, dbClipUrl);
+      saveClipUrl(params.clipId as string, dbClipUrl);
       console.log(`Requesting new URL for clip ${params.clipId}`)
     } else {
       console.log(`Using saved URL for clip ${params.clipId}`)
