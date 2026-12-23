@@ -1,4 +1,4 @@
-import { ensureClip, getClipUrl } from "#lib/server/db/clips.ts";
+import { ensureClip, getClipUrl } from "#lib/server/db/clips.js";
 import { error, type RequestHandler } from "@sveltejs/kit";
 
 export const GET: RequestHandler = async ({ params, fetch }) => {
